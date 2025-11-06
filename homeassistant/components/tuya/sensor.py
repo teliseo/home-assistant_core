@@ -1769,9 +1769,12 @@ class TuyaSensorEntity(TuyaEntity, SensorEntity):
         if isinstance(self._type_data, IntegerTypeData):
             return self._type_data.scale_value(value)
 
-        # Get enum value
-        if isinstance(self._type_data, EnumTypeData):
-            return self._type_data.read_device_value(self.device)
+        # Unexpected enum value
+        if (
+            isinstance(self._type_data, EnumTypeData)
+            and value not in self._type_data.range
+        ):
+            return None
 
         # Get subkey value from Json string.
         if self._type is DPType.JSON:
